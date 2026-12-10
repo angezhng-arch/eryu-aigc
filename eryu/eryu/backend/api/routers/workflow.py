@@ -78,6 +78,8 @@ async def start_project(req: ProjectStartRequest):
         "enable_concurrency": req.enable_concurrency if req.enable_concurrency is not None else True,
         "web_search": req.web_search if req.web_search is not None else False,
         "episodes": req.episodes if req.episodes is not None else 4,
+        "elder_friendly_post": req.elder_friendly_post if req.elder_friendly_post is not None else True,
+        "narration_speed": req.narration_speed if req.narration_speed is not None else 0.85,
     }
     meta["video_model"] = _active_video_model(meta)
     session = workflow_engine.create_session(session_id, meta)
@@ -101,6 +103,8 @@ async def start_project(req: ProjectStartRequest):
             "episodes": meta["episodes"],
             "video_ratio": meta["video_ratio"],
             "video_resolution": meta["video_resolution"],
+            "elder_friendly_post": meta["elder_friendly_post"],
+            "narration_speed": meta["narration_speed"],
         }
     }
 
@@ -188,6 +192,8 @@ async def update_models(session_id: str, request: Request):
         "video_resolution",
         "style",
         "enable_concurrency",
+        "elder_friendly_post",
+        "narration_speed",
     )
     try:
         return workflow_engine.update_session_meta(session_id, body if isinstance(body, dict) else {}, allowed_keys)

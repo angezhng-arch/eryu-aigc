@@ -70,6 +70,9 @@ SESSION_META_KEYS = (
     "enable_concurrency",
     "web_search",
     "episodes",
+    "elder_friendly_post",
+    "narration_speed",
+    "is_demo",
 )
 
 

@@ -22,6 +22,8 @@ class ProjectStartRequest(BaseModel):
     enable_concurrency: Optional[bool] = True
     web_search: Optional[bool] = False
     episodes: Optional[int] = None
+    elder_friendly_post: Optional[bool] = True
+    narration_speed: Optional[float] = 0.85
 
 
 class InterventionRequest(BaseModel):
