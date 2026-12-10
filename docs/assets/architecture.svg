@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" role="img" aria-label="Eryu AIGC Architecture Diagram">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#f0fdfa"/>
+    </linearGradient>
+    <linearGradient id="heroBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="100%" stop-color="#0d9488"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <style>
+      .t-title { font: 700 24px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #0f172a; }
+      .t-sub { font: 400 13px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #475569; }
+      .t-sec { font: 700 13px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #0f766e; letter-spacing: 0.5px; }
+      .t-card-h { font: 700 14px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #0f172a; }
+      .t-card-p { font: 400 11.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #475569; }
+      .t-pill { font: 600 11px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #ffffff; }
+      .t-pill-dark { font: 600 11px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #0f766e; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="640" rx="20" fill="url(#bg)"/>
+  <rect x="16" y="16" width="1168" height="608" rx="16" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+
+  <!-- Header -->
+  <circle cx="66" cy="64" r="24" fill="url(#heroBar)"/>
+  <text x="66" y="70" text-anchor="middle" font-family="-apple-system, PingFang SC, sans-serif" font-size="16" font-weight="700" fill="#ffffff">二瑜</text>
+  <text x="104" y="60" class="t-title">二瑜 Eryu · 老年人防诈骗宣传片 AIGC 生产架构</text>
+  <text x="104" y="82" class="t-sub">单编排器状态机 · 六阶段人工介入与局部重生成 · 合规红线与 VLM 质检闭环 · 成本估算 · 适老化交付</text>
+
+  <!-- Right Header Badges -->
+  <rect x="874" y="46" width="136" height="30" rx="15" fill="#0f766e"/>
+  <text x="942" y="65" text-anchor="middle" class="t-pill">免 Key 演示模式</text>
+  <rect x="1022" y="46" width="134" height="30" rx="15" fill="#ccfbf1" stroke="#5eead4"/>
+  <text x="1089" y="65" text-anchor="middle" class="t-pill-dark">WebUI + Agent Skill</text>
+
+  <!-- Layer 1: 6-Stage Production Pipeline -->
+  <text x="44" y="128" class="t-sec">LAYER 1 · 六阶段可控生产流水线（每阶段可审阅、可编辑、可局部重生成）</text>
+
+  <!-- Stage Cards -->
+  <g filter="url(#cardShadow)">
+    <!-- S1 -->
+    <rect x="44" y="142" width="174" height="118" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+    <rect x="44" y="142" width="174" height="6" rx="3" fill="#0d9488"/>
+    <text x="60" y="170" class="t-card-h">01 宣传策划与剧本</text>
+    <text x="60" y="191" class="t-card-p">ScriptWriterAgent</text>
+    <text x="60" y="211" class="t-card-p">• 某银行统一脱敏约束</text>
+    <text x="60" y="229" class="t-card-p">• 拒绝作案细节教唆</text>
+    <text x="60" y="247" class="t-card-p">• 剧本/台词双轮复审</text>
+
+    <!-- S2 -->
+    <rect x="234" y="142" width="174" height="118" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+    <rect x="234" y="142" width="174" height="6" rx="3" fill="#0284c7"/>
+    <text x="250" y="170" class="t-card-h">02 角色与场景资产</text>
+    <text x="250" y="191" class="t-card-p">CharacterDesigner</text>
+    <text x="250" y="211" class="t-card-p">• 人物/场景定妆资产</text>
+    <text x="250" y="229" class="t-card-p">• VLM 多候选自动选优</text>
+    <text x="250" y="247" class="t-card-p">• 支持用户上传定妆照</text>
+
+    <!-- S3 -->
+    <rect x="424" y="142" width="174" height="118" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+    <rect x="424" y="142" width="174" height="6" rx="3" fill="#2563eb"/>
+    <text x="440" y="170" class="t-card-h">03 分镜与站位规划</text>
+    <text x="440" y="191" class="t-card-p">StoryboardAgent</text>
+    <text x="440" y="211" class="t-card-p">• 片段时长 ≤ 15s 控制</text>
+    <text x="440" y="229" class="t-card-p">• 跨镜人物站位连续检查</text>
+    <text x="440" y="247" class="t-card-p">• 结构化分镜在线编辑</text>
+
+    <!-- S4 -->
+    <rect x="614" y="142" width="174" height="118" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+    <rect x="614" y="142" width="174" height="6" rx="3" fill="#7c3aed"/>
+    <text x="630" y="170" class="t-card-h">04 首帧参考图生成</text>
+    <text x="630" y="191" class="t-card-p">ReferenceGenerator</text>
+    <text x="630" y="211" class="t-card-p">• 绑定角色/场景底图</text>
+    <text x="630" y="229" class="t-card-p">• VLM 首帧质量核验</text>
+    <text x="630" y="247" class="t-card-p">• 确认后再烧视频算力</text>
+
+    <!-- S5 -->
+    <rect x="804" y="142" width="174" height="118" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+    <rect x="804" y="142" width="174" height="6" rx="3" fill="#db2777"/>
+    <text x="820" y="170" class="t-card-h">05 视频片段生成</text>
+    <text x="820" y="191" class="t-card-p">VideoDirectorAgent</text>
+    <text x="820" y="211" class="t-card-p">• 首帧 / 首尾帧 / 参考图</text>
+    <text x="820" y="229" class="t-card-p">• 多版本保留与切换</text>
+    <text x="820" y="247" class="t-card-p">• 单镜重生成不重跑全局</text>
+
+    <!-- S6 -->
+    <rect x="994" y="142" width="162" height="118" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+    <rect x="994" y="142" width="162" height="6" rx="3" fill="#059669"/>
+    <text x="1010" y="170" class="t-card-h">06 适老化后期交付</text>
+    <text x="1010" y="191" class="t-card-p">VideoEditorAgent</text>
+    <text x="1010" y="211" class="t-card-p">• 0.85x 慢语速旁白</text>
+    <text x="1010" y="229" class="t-card-p">• 高对比度大字号字幕</text>
+    <text x="1010" y="247" class="t-card-p">• MP4 + .srt 双交付</text>
+  </g>
+
+  <!-- Arrows between stages -->
+  <g stroke="#94a3b8" stroke-width="2" fill="none" stroke-linecap="round">
+    <path d="M218 201 L232 201"/><path d="M227 196 L233 201 L227 206"/>
+    <path d="M408 201 L422 201"/><path d="M417 196 L423 201 L417 206"/>
+    <path d="M598 201 L612 201"/><path d="M607 196 L613 201 L607 206"/>
+    <path d="M788 201 L802 201"/><path d="M797 196 L803 201 L797 206"/>
+    <path d="M978 201 L992 201"/><path d="M987 196 L993 201 L987 206"/>
+  </g>
+
+  <!-- Layer 2: Governance & Harness Layer -->
+  <text x="44" y="298" class="t-sec">LAYER 2 · Agent Harness 治理与交付保障层（B 端金融/政企核心护栏）</text>
+
+  <g filter="url(#cardShadow)">
+    <rect x="44" y="312" width="356" height="122" rx="12" fill="#ecfdf5" stroke="#a7f3d0"/>
+    <text x="64" y="340" class="t-card-h">防诈合规红线与适老化 QC 引擎</text>
+    <text x="64" y="362" class="t-card-p">• 机构脱敏：自动拦截真实银行名，统一用「某银行」脱敏</text>
+    <text x="64" y="382" class="t-card-p">• 反教唆拦截：屏蔽钓鱼搭建、改号操作等可执行作案步骤</text>
+    <text x="64" y="402" class="t-card-p">• 适老核验：句长监测 + 核实行动提醒 + 资产/站位闭环评分</text>
+    <text x="64" y="422" class="t-card-p">API: POST /api/qc/check · GET /api/project/{id}/qc-report</text>
+
+    <rect x="422" y="312" width="356" height="122" rx="12" fill="#fffbeb" stroke="#fde68a"/>
+    <text x="442" y="340" class="t-card-h">多模型成本估算与预算上限保护</text>
+    <text x="442" y="362" class="t-card-p">• 生成前按集数 / 分辨率 / 模式拆分 6 阶段人民币估算成本</text>
+    <text x="442" y="382" class="t-card-p">• 支持设置预算阈值，超限前给出省钱建议（如 720P 试拍）</text>
+    <text x="442" y="402" class="t-card-p">• 按实际生成的历史版本数核算各阶段累计 API 花费</text>
+    <text x="442" y="422" class="t-card-p">API: POST /api/cost/estimate · GET /api/project/{id}/cost</text>
+
+    <rect x="800" y="312" width="356" height="122" rx="12" fill="#f0f9ff" stroke="#bae6fd"/>
+    <text x="820" y="340" class="t-card-h">单编排器状态机 + 免 Key 演示会话</text>
+    <text x="820" y="362" class="t-card-p">• 统一原子快照持久化 sessions/{id}.json，断点可恢复</text>
+    <text x="820" y="382" class="t-card-p">• SSE 实时推送进度 + 任意阶段人工介入与单项重试</text>
+    <text x="820" y="402" class="t-card-p">• 内置本地合成的完整 6 阶段防诈演示包（¥0 体验全链路）</text>
+    <text x="820" y="422" class="t-card-p">API: POST /api/sessions/demo · Docker Compose 一键启动</text>
+  </g>
+
+  <!-- Layer 3: Entry Surfaces & Pluggable Models -->
+  <text x="44" y="472" class="t-sec">LAYER 3 · 多入口交互面与可插拔模型适配层</text>
+
+  <g filter="url(#cardShadow)">
+    <rect x="44" y="486" width="544" height="114" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+    <text x="64" y="514" class="t-card-h">多入口交互与扩展流水线</text>
+    <text x="64" y="536" class="t-card-p">• Web 工作台（Next.js 16 + React 19）：六阶段可视化编辑、治理抽屉、免 Key Demo</text>
+    <text x="64" y="556" class="t-card-p">• 轻量短流程 Pipeline：防诈提示图文短视频 / 动作迁移 / 数字人口播 / 临时工作台</text>
+    <text x="64" y="576" class="t-card-p">• Agent Skill 封装（SKILL.md + references/）：支持接入 Claude Code / Codex / 飞书 / 微信</text>
+
+    <rect x="612" y="486" width="544" height="114" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+    <text x="632" y="514" class="t-card-h">可插拔多供应商模型层（BYOK 本地配置）</text>
+    <text x="632" y="536" class="t-card-p">• LLM / VLM：通义千问 DashScope · DeepSeek · OpenAI · Gemini</text>
+    <text x="632" y="556" class="t-card-p">• 图像生成：火山方舟 Seedream · 通义万相 Wan · GPT Image</text>
+    <text x="632" y="576" class="t-card-p">• 视频与后期：通义万相 Wan2.7 · 豆包 Seedance · 快手可灵 Kling · 本地 FFmpeg + Edge-TTS</text>
+  </g>
+</svg>
