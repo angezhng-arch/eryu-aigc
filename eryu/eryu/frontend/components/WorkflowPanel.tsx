@@ -16,9 +16,15 @@ import {
   updateModels,
   deleteSession,
   saveSelections,
+  createDemoSession,
+  fetchSessionQcReport,
+  fetchSessionCost,
+  type QcReport,
+  type SessionCost,
 } from '@/lib/workflowApi';
 import TopBar, { STAGES, type ModelConfig } from './TopBar';
 import HomePage, { type ProjectParams } from './HomePage';
+import GovernanceDrawer from './GovernanceDrawer';
 import {
   ScriptStage,
   CharacterStage,
@@ -134,6 +140,37 @@ export default function WorkflowPanel() {
   // 用于顶栏流程图状态判断
   const [currentStageFromSession, setCurrentStageFromSession] = useState<string | null>(null);
   const [completedStagesFromSession, setCompletedStagesFromSession] = useState<string[]>([]);
+
+  // 治理中心：合规与 VLM 质检报告 + 会话成本核算
+  const [qcReport, setQcReport] = useState<QcReport | null>(null);
+  const [sessionCost, setSessionCost] = useState<SessionCost | null>(null);
+  const [governanceOpen, setGovernanceOpen] = useState(false);
+  const [governanceTab, setGovernanceTab] = useState<'qc' | 'cost'>('qc');
+  const [governanceLoading, setGovernanceLoading] = useState(false);
+
+  const refreshGovernance = useCallback(async (sid: string) => {
+    setGovernanceLoading(true);
+    try {
+      const [qc, cost] = await Promise.all([
+        fetchSessionQcReport(sid).catch(() => null),
+        fetchSessionCost(sid).catch(() => null),
+      ]);
+      if (qc) setQcReport(qc);
+      if (cost) setSessionCost(cost);
+    } finally {
+      setGovernanceLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!sessionId) {
+      setQcReport(null);
+      setSessionCost(null);
+      setGovernanceOpen(false);
+      return;
+    }
+    refreshGovernance(sessionId);
+  }, [sessionId, activeStage, completedStagesFromSession.length, refreshGovernance]);
 
   const abortRef = useRef<AbortController | null>(null);
   const stoppedRef = useRef(false);
@@ -1382,6 +1419,26 @@ export default function WorkflowPanel() {
     );
   };
 
+  const handleOpenDemo = async () => {
+    const res = await createDemoSession(false);
+    try {
+      const sessions = await fetchSessions();
+      setHistory(
+        sessions.map((s: any) => ({
+          id: s.session_id || s.id,
+          idea: s.idea || s.title || '未命名项目',
+          style: s.style,
+          date: s.created_at
+            ? new Date(s.created_at * 1000).toLocaleDateString('zh-CN')
+            : '',
+          status: s.status || 'completed',
+          stages: s.stages,
+        }))
+      );
+    } catch { /* ignore */ }
+    await handleResumeProject(res.session_id, 'script_generation');
+  };
+
   const showHome = activeStage === null;
 
   return (
@@ -1399,6 +1456,15 @@ export default function WorkflowPanel() {
         modelConfig={modelConfig}
         onModelConfigChange={handleModelConfigChange}
         projectStatus={projectStatus}
+        qcScore={qcReport?.score ?? null}
+        qcStatus={qcReport?.status ?? null}
+        costLabel={sessionCost ? `¥${sessionCost.actual_billed_cny.toFixed(2)}` : null}
+        isDemo={Boolean(qcReport?.is_demo || sessionCost?.is_demo)}
+        onOpenGovernance={(tab) => {
+          setGovernanceTab(tab);
+          setGovernanceOpen(true);
+          if (sessionId) refreshGovernance(sessionId);
+        }}
       />
 
       <main className="flex-1 min-w-0 overflow-hidden">
@@ -1407,12 +1473,24 @@ export default function WorkflowPanel() {
             onStartProject={handleStartProject}
             onResumeProject={handleResumeProject}
             onDeleteSession={handleDeleteSession}
+            onOpenDemo={handleOpenDemo}
             history={history}
           />
         ) : (
           renderStageContent()
         )}
       </main>
+
+      <GovernanceDrawer
+        open={governanceOpen}
+        activeTab={governanceTab}
+        onTabChange={setGovernanceTab}
+        onClose={() => setGovernanceOpen(false)}
+        qcReport={qcReport}
+        sessionCost={sessionCost}
+        loading={governanceLoading}
+        onRefresh={sessionId ? () => refreshGovernance(sessionId) : undefined}
+      />
     </div>
   );
 }

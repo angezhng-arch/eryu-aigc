@@ -31,7 +31,7 @@ export default function PostProductionStage({ state, onConfirm, onRegenerate, sh
   // 确保能拿到展示数据
   const videosToDisplay = React.useMemo(() => {
     if (finalVideos && finalVideos.length > 0) return finalVideos;
-    if (legacyVideo) return [{ name: '最终成片', path: legacyVideo, episode: 1 }];
+    if (legacyVideo) return [{ name: '最终成片', path: legacyVideo, episode: 1, subtitle_path: undefined, elder_friendly: false }];
     return [];
   }, [finalVideos, legacyVideo]);
 
@@ -76,15 +76,34 @@ export default function PostProductionStage({ state, onConfirm, onRegenerate, sh
                     />
                   </div>
                   
-                  <div className="flex items-center justify-end">
-                    <a
-                      href={assetUrl(video.path)}
-                      download={`${epTitle}.mp4`}
-                      className="flex items-center gap-2 px-4 py-2 bg-gray-800 text-white rounded-lg text-xs font-medium hover:bg-black transition-colors"
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                      下载本集
-                    </a>
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex items-center gap-2">
+                      {video.elder_friendly && (
+                        <span className="inline-flex items-center rounded-full bg-teal-50 px-2.5 py-1 text-[11px] font-medium text-teal-700 ring-1 ring-teal-200">
+                          适老化大字号字幕 · 慢语速交付
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {video.subtitle_path && (
+                        <a
+                          href={assetUrl(video.subtitle_path)}
+                          download={`${epTitle}.srt`}
+                          className="flex items-center gap-1.5 px-3.5 py-2 bg-white text-gray-700 border border-gray-200 rounded-lg text-xs font-medium hover:bg-gray-50 transition-colors"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          下载字幕 (.srt)
+                        </a>
+                      )}
+                      <a
+                        href={assetUrl(video.path)}
+                        download={`${epTitle}.mp4`}
+                        className="flex items-center gap-2 px-4 py-2 bg-gray-800 text-white rounded-lg text-xs font-medium hover:bg-black transition-colors"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        下载本集
+                      </a>
+                    </div>
                   </div>
                 </div>
               );

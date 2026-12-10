@@ -1,9 +1,15 @@
 ﻿'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Sparkles, Play, Settings2, Clock, ArrowRight, Zap, CheckCircle, Trash2, X, Lock, Globe, ListOrdered, Upload, Loader2 } from 'lucide-react';
+import { Sparkles, Play, Settings2, Clock, ArrowRight, Zap, CheckCircle, Trash2, X, Lock, Globe, ListOrdered, Upload, Loader2, ShieldCheck, Coins, AlertTriangle } from 'lucide-react';
 import clsx from 'clsx';
 import { PROMPT_EXAMPLES } from '@/config/examples';
+import {
+  estimateProjectCost,
+  checkScriptCompliance,
+  type CostEstimate,
+  type QcReport,
+} from '@/lib/workflowApi';
 import {
   STYLES,
   VIDEO_RATIOS,
@@ -34,6 +40,8 @@ export interface ProjectParams {
   enable_concurrency?: boolean;
   web_search?: boolean;
   episodes?: number;
+  elder_friendly_post?: boolean;
+  narration_speed?: number;
 }
 
 interface HistoryItem {
@@ -49,6 +57,7 @@ interface HomePageProps {
   onStartProject: (params: ProjectParams, autoMode?: boolean) => void;
   onResumeProject: (sessionId: string) => void;
   onDeleteSession: (sessionId: string) => Promise<void>;
+  onOpenDemo?: () => Promise<void>;
   history: HistoryItem[];
 }
 
@@ -66,7 +75,7 @@ function stageProgressLabel(statusMap?: Record<string, string>): { text: string;
   return { text: `已完成: ${name} (${completed.length}/${STAGES.length})`, color: 'text-blue-600' };
 }
 
-export default function HomePage({ onStartProject, onResumeProject, onDeleteSession, history }: HomePageProps) {
+export default function HomePage({ onStartProject, onResumeProject, onDeleteSession, onOpenDemo, history }: HomePageProps) {
   const [idea, setIdea] = useState('');
   const [showSettings, setShowSettings] = useState(false);
   const [selectedStyle, setSelectedStyle] = useState('realistic');
@@ -84,8 +93,15 @@ export default function HomePage({ onStartProject, onResumeProject, onDeleteSess
   const [configError, setConfigError] = useState('');
   const [enableConcurrency, setEnableConcurrency] = useState(true);
   const [webSearch, setWebSearch] = useState(false);
+  const [elderFriendlyPost, setElderFriendlyPost] = useState(true);
   const [episodes, setEpisodes] = useState(4);
   const [showEpisodesPanel, setShowEpisodesPanel] = useState(false);
+  const [demoLoading, setDemoLoading] = useState(false);
+  const [costEstimate, setCostEstimate] = useState<CostEstimate | null>(null);
+  const [showCostDetail, setShowCostDetail] = useState(false);
+  const [budgetCny, setBudgetCny] = useState<string>('30');
+  const [preflightQc, setPreflightQc] = useState<QcReport | null>(null);
+  const [qcChecking, setQcChecking] = useState(false);
 
   // 上传相关状态
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -214,6 +230,67 @@ export default function HomePage({ onStartProject, onResumeProject, onDeleteSess
 
   const selectedVideoModeLabel = VIDEO_GENERATION_MODES.find(item => item.id === selectedVideoMode)?.label || '首帧生视频';
 
+  useEffect(() => {
+    let cancelled = false;
+    const parsedBudget = Number(budgetCny);
+    const timer = setTimeout(() => {
+      estimateProjectCost({
+        episodes,
+        llm_model: selectedLLM || 'qwen3.5-plus',
+        vlm_model: selectedVLM || 'qwen3.5-plus',
+        image_t2i_model: selectedT2I || 'doubao-seedream-5-0-260128',
+        image_it2i_model: selectedI2I || 'doubao-seedream-5-0-260128',
+        video_first_frame_model: selectedFirstFrameVideo || 'wan2.7-i2v',
+        video_start_end_model: selectedStartEndVideo || 'wan2.7-i2v',
+        video_reference_model: selectedReferenceVideo || 'wan2.7-r2v',
+        video_generation_mode: selectedVideoMode,
+        video_resolution: selectedResolution || '720P',
+        budget_cny: Number.isFinite(parsedBudget) && parsedBudget > 0 ? parsedBudget : null,
+      })
+        .then(res => { if (!cancelled) setCostEstimate(res); })
+        .catch(() => {});
+    }, 200);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [
+    episodes,
+    selectedLLM,
+    selectedVLM,
+    selectedT2I,
+    selectedI2I,
+    selectedFirstFrameVideo,
+    selectedStartEndVideo,
+    selectedReferenceVideo,
+    selectedVideoMode,
+    selectedResolution,
+    budgetCny,
+  ]);
+
+  const handlePreflightQc = async () => {
+    if (!idea.trim()) return;
+    setQcChecking(true);
+    try {
+      const report = await checkScriptCompliance(idea);
+      setPreflightQc(report);
+    } catch {
+      /* ignore */
+    } finally {
+      setQcChecking(false);
+    }
+  };
+
+  const handleOpenDemoClick = async () => {
+    if (!onOpenDemo || demoLoading) return;
+    setDemoLoading(true);
+    try {
+      await onOpenDemo();
+    } finally {
+      setDemoLoading(false);
+    }
+  };
+
   const handleStart = (auto?: boolean) => {
     if (!canStart) return;
     onStartProject({
@@ -234,6 +311,8 @@ export default function HomePage({ onStartProject, onResumeProject, onDeleteSess
       enable_concurrency: enableConcurrency,
       web_search: webSearch,
       episodes,
+      elder_friendly_post: elderFriendlyPost,
+      narration_speed: 0.85,
     }, auto);
   };
 
@@ -290,15 +369,43 @@ export default function HomePage({ onStartProject, onResumeProject, onDeleteSess
       {/* 主区域 - 居中 */}
       <div className="w-full max-w-6xl px-6 pt-16 pb-8 flex-shrink-0">
         {/* 标题 */}
-        <div className="text-center mb-10">
-          <div className="inline-flex items-center gap-2 mb-3">
-            <Sparkles className="w-7 h-7 text-blue-500" />
+        <div className="text-center mb-6">
+          <div className="inline-flex items-center gap-2 mb-2.5">
+            <Sparkles className="w-7 h-7 text-teal-600" />
             <h1 className="text-2xl font-bold text-gray-800">二瑜</h1>
           </div>
           <p className="text-sm text-gray-500">
-            为某银行分步制作面向老年人的防诈骗宣传片
+            面向金融与社区场景的老年人防诈骗宣传片生产流程 · 合规可控 · 成本透明
           </p>
         </div>
+
+        {/* 免 Key 演示体验条 */}
+        {onOpenDemo && (
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-teal-200/80 bg-gradient-to-r from-teal-50 via-emerald-50/70 to-sky-50 px-5 py-3.5 shadow-sm">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-teal-600 text-white shadow-sm">
+                <ShieldCheck className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-semibold text-gray-900">无需配置 API Key，一键体验完整 6 阶段防诈演示项目</span>
+                  <span className="rounded-full bg-teal-600/10 px-2 py-0.5 text-[10px] font-bold text-teal-700">¥0 试跑</span>
+                </div>
+                <p className="text-xs text-gray-600 mt-0.5">
+                  内置「警惕账户异常冒充客服」样例：可直接浏览剧本、角色场景资产、分镜、参考图、合规与 VLM 质检报告及适老化字幕成片
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={handleOpenDemoClick}
+              disabled={demoLoading}
+              className="flex items-center gap-1.5 rounded-xl bg-teal-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-teal-700 disabled:opacity-60 transition-colors flex-shrink-0"
+            >
+              {demoLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
+              {demoLoading ? '准备演示资产...' : '免 Key 体验 Demo'}
+            </button>
+          </div>
+        )}
 
         {/* 输入区域 */}
         <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 mb-6">
@@ -407,6 +514,38 @@ export default function HomePage({ onStartProject, onResumeProject, onDeleteSess
                 <Globe className="w-3.5 h-3.5" />
                 联网搜索
               </button>
+              <button
+                onClick={handlePreflightQc}
+                disabled={!idea.trim() || qcChecking}
+                className={clsx(
+                  'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors',
+                  preflightQc?.status === 'fail'
+                    ? 'bg-rose-50 text-rose-600'
+                    : preflightQc?.status === 'pass'
+                      ? 'bg-emerald-50 text-emerald-700'
+                      : 'text-gray-500 hover:text-teal-700 hover:bg-teal-50 disabled:opacity-40'
+                )}
+                title="生成前检查真实机构名脱敏、反教唆作案细节与适老化表达"
+              >
+                <ShieldCheck className="w-3.5 h-3.5" />
+                {qcChecking ? '预检中...' : preflightQc ? `合规预检 ${preflightQc.score}分` : '合规预检'}
+              </button>
+              {costEstimate && (
+                <button
+                  onClick={() => setShowCostDetail(!showCostDetail)}
+                  className={clsx(
+                    'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors',
+                    costEstimate.over_budget
+                      ? 'bg-rose-50 text-rose-700 ring-1 ring-rose-200'
+                      : 'bg-amber-50/80 text-amber-800 hover:bg-amber-100/80'
+                  )}
+                  title="点击查看各阶段费用估算与预算上限"
+                >
+                  <Coins className="w-3.5 h-3.5" />
+                  <span>预估 ¥{costEstimate.total_estimated_cny.toFixed(2)}</span>
+                  {costEstimate.over_budget && <AlertTriangle className="w-3 h-3" />}
+                </button>
+              )}
             </div>
             <div className="flex items-center gap-2">
               {/* 隐藏的文件输入框 */}
@@ -661,8 +800,94 @@ export default function HomePage({ onStartProject, onResumeProject, onDeleteSess
                   />
                   <span className="text-gray-600">并发生成</span>
                 </label>
+                <label className="flex items-center gap-2 text-sm cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={elderFriendlyPost}
+                    onChange={e => setElderFriendlyPost(e.target.checked)}
+                    className="w-4 h-4 rounded border-gray-300 text-teal-600 focus:ring-teal-500/30"
+                  />
+                  <span className="text-gray-600">适老化后期（0.85x 慢语速旁白 + 大字号字幕）</span>
+                </label>
                 </div>
               </div>
+            </div>
+          )}
+
+          {/* 生成前合规预检结果条 */}
+          {preflightQc && (
+            <div
+              className={clsx(
+                'mt-3 rounded-xl border px-4 py-3 text-xs',
+                preflightQc.status === 'pass' && 'border-emerald-200 bg-emerald-50/60 text-emerald-900',
+                preflightQc.status === 'warning' && 'border-amber-200 bg-amber-50/60 text-amber-900',
+                preflightQc.status === 'fail' && 'border-rose-200 bg-rose-50/70 text-rose-900'
+              )}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="font-semibold">
+                  生成前防诈合规预检：{preflightQc.score} 分 · {preflightQc.summary}
+                </div>
+                <button onClick={() => setPreflightQc(null)} className="text-gray-400 hover:text-gray-600">
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+              <div className="mt-2 grid grid-cols-1 md:grid-cols-3 gap-2">
+                {preflightQc.checks.map(c => (
+                  <div key={c.id} className="rounded-lg bg-white/85 px-2.5 py-2 border border-black/5">
+                    <div className="font-medium text-gray-800">{c.title}</div>
+                    <div className="mt-0.5 text-[11px] text-gray-600">{c.evidence}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* 生成前费用估算明细卡片 */}
+          {showCostDetail && costEstimate && (
+            <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50/40 p-4 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div className="flex items-center gap-2">
+                  <Coins className="h-4 w-4 text-amber-600" />
+                  <span className="font-semibold text-gray-800">
+                    生成前成本估算：约 ¥{costEstimate.total_estimated_cny.toFixed(2)}（{costEstimate.episodes} 集 · {costEstimate.video_resolution}）
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <label className="flex items-center gap-1.5 text-[11px] text-gray-600">
+                    预算上限(¥)
+                    <input
+                      type="number"
+                      min="1"
+                      step="5"
+                      value={budgetCny}
+                      onChange={e => setBudgetCny(e.target.value)}
+                      className="w-16 rounded-md border border-amber-200 bg-white px-2 py-0.5 text-xs text-gray-800 outline-none"
+                    />
+                  </label>
+                  <button onClick={() => setShowCostDetail(false)} className="text-gray-400 hover:text-gray-600">
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                {costEstimate.stages.map(s => (
+                  <div key={s.stage} className="rounded-lg bg-white px-3 py-2 border border-amber-100">
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium text-gray-700">{s.label}</span>
+                      <span className="font-bold text-amber-700">¥{s.cost_cny.toFixed(2)}</span>
+                    </div>
+                    <div className="mt-0.5 text-[10px] text-gray-400 truncate">{s.units}</div>
+                  </div>
+                ))}
+              </div>
+              {costEstimate.tips.length > 0 && (
+                <div className="mt-2.5 space-y-1 text-[11px] text-amber-900">
+                  {costEstimate.tips.map((tip, i) => (
+                    <div key={i}>• {tip}</div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </div>

@@ -408,6 +408,123 @@ export async function continueWorkflow(sessionId: string): Promise<{ status: str
   return resp.json();
 }
 
+/* ─── 治理：合规与 VLM 质检、成本估算、免 Key 演示模式 ─── */
+
+export interface QcCheckItem {
+  id: string;
+  category: string;
+  title: string;
+  status: 'pass' | 'warning' | 'fail' | 'pending';
+  score: number;
+  evidence: string;
+  suggestion: string;
+}
+
+export interface QcReport {
+  status: 'pass' | 'warning' | 'fail';
+  score: number;
+  summary: string;
+  is_demo?: boolean;
+  stage_coverage?: {
+    episodes: number;
+    characters_ready: number;
+    characters_total: number;
+    settings_ready: number;
+    settings_total: number;
+    segments_total: number;
+    shots_total: number;
+    references_ready: number;
+    references_total: number;
+    clips_ready: number;
+    clips_total: number;
+    final_videos: number;
+  };
+  metrics?: {
+    sentence_count?: number;
+    avg_sentence_length?: number;
+    action_reminder_hits?: string[];
+    institution_violations?: string[];
+  };
+  checks: QcCheckItem[];
+}
+
+export interface CostStageItem {
+  stage: string;
+  label: string;
+  model: string;
+  units: string;
+  cost_cny: number;
+}
+
+export interface CostEstimate {
+  currency: string;
+  total_estimated_cny: number;
+  budget_cny: number | null;
+  over_budget: boolean;
+  episodes: number;
+  video_resolution: string;
+  video_generation_mode: string;
+  stages: CostStageItem[];
+  tips: string[];
+  note: string;
+}
+
+export interface SessionCost {
+  currency: string;
+  is_demo: boolean;
+  actual_billed_cny: number;
+  estimated_equivalent_cny: number;
+  stages: CostStageItem[];
+  note: string;
+}
+
+export async function createDemoSession(forceRebuild = false): Promise<{
+  session_id: string;
+  already_exists: boolean;
+  status: string;
+  title: string;
+}> {
+  const resp = await fetch('/api/sessions/demo', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ force_rebuild: forceRebuild }),
+  });
+  if (!resp.ok) throw new Error('创建演示项目失败');
+  return resp.json();
+}
+
+export async function checkScriptCompliance(text: string): Promise<QcReport> {
+  const resp = await fetch('/api/qc/check', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text }),
+  });
+  if (!resp.ok) throw new Error('合规预检失败');
+  return resp.json();
+}
+
+export async function fetchSessionQcReport(sessionId: string): Promise<QcReport> {
+  const resp = await fetch(`/api/project/${sessionId}/qc-report`);
+  if (!resp.ok) throw new Error('获取质检报告失败');
+  return resp.json();
+}
+
+export async function estimateProjectCost(params: Record<string, any>): Promise<CostEstimate> {
+  const resp = await fetch('/api/cost/estimate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+  if (!resp.ok) throw new Error('获取费用估算失败');
+  return resp.json();
+}
+
+export async function fetchSessionCost(sessionId: string): Promise<SessionCost> {
+  const resp = await fetch(`/api/project/${sessionId}/cost`);
+  if (!resp.ok) throw new Error('获取费用核算失败');
+  return resp.json();
+}
+
 export async function* parseStreamEvents(response: Response): AsyncGenerator<StreamEvent> {
   if (!response.body) return;
   const reader = response.body.getReader();

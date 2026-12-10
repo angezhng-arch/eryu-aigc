@@ -1,7 +1,7 @@
 ﻿'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { CheckCircle, Circle, Loader, Edit3, AlertCircle, Square, Zap, Settings2, ChevronDown } from 'lucide-react';
+import { CheckCircle, Circle, Loader, Edit3, AlertCircle, Square, Zap, Settings2, ChevronDown, ShieldCheck, Coins } from 'lucide-react';
 import clsx from 'clsx';
 import {
   VIDEO_RATIOS,
@@ -61,6 +61,13 @@ interface TopBarProps {
   onModelConfigChange?: (config: ModelConfig) => void;
   /** 项目状态（如 running, waiting, completed, stopped, idle, error 等） */
   projectStatus?: string;
+  /** 合规与 VLM 质检概览 */
+  qcScore?: number | null;
+  qcStatus?: 'pass' | 'warning' | 'fail' | null;
+  /** 会话花费概览 */
+  costLabel?: string | null;
+  isDemo?: boolean;
+  onOpenGovernance?: (tab: 'qc' | 'cost') => void;
 }
 
 /* ─── 带 Provider 分组的 <select> ─── */
@@ -307,6 +314,11 @@ export default function TopBar({
   modelConfig,
   onModelConfigChange,
   projectStatus,
+  qcScore,
+  qcStatus,
+  costLabel,
+  isDemo,
+  onOpenGovernance,
 }: TopBarProps) {
   const getStageIcon = (status: StageStatus, isActive: boolean) => {
     switch (status) {
@@ -396,6 +408,40 @@ export default function TopBar({
         {/* 模型选择 */}
         {hasSession && modelConfig && onModelConfigChange && (
           <ModelSelector config={modelConfig} onChange={onModelConfigChange} />
+        )}
+
+        {/* 合规质检与成本入口 */}
+        {hasSession && onOpenGovernance && (
+          <>
+            {isDemo && (
+              <span className="hidden md:inline-flex items-center rounded-lg bg-teal-50 px-2 py-1 text-[11px] font-semibold text-teal-700 ring-1 ring-teal-200">
+                免 Key 演示
+              </span>
+            )}
+            <button
+              onClick={() => onOpenGovernance('qc')}
+              className={clsx(
+                'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all ring-1',
+                qcStatus === 'fail'
+                  ? 'bg-rose-50 text-rose-700 ring-rose-200 hover:bg-rose-100'
+                  : qcStatus === 'warning'
+                    ? 'bg-amber-50 text-amber-700 ring-amber-200 hover:bg-amber-100'
+                    : 'bg-emerald-50 text-emerald-700 ring-emerald-200 hover:bg-emerald-100'
+              )}
+              title="查看防诈合规红线与 VLM 质检报告"
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>{qcScore != null ? `质检 ${qcScore}分` : '合规质检'}</span>
+            </button>
+            <button
+              onClick={() => onOpenGovernance('cost')}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-amber-50/70 text-amber-800 ring-1 ring-amber-200 hover:bg-amber-100 transition-all"
+              title="查看各阶段模型费用核算"
+            >
+              <Coins className="w-3.5 h-3.5" />
+              <span>{costLabel || '费用'}</span>
+            </button>
+          </>
         )}
 
         {/* 代理模式切换 */}

@@ -1,66 +1,77 @@
 import type { NextConfig } from "next";
 
+const BACKEND_URL = process.env.BACKEND_INTERNAL_URL || 'http://127.0.0.1:8000';
+
 const nextConfig: NextConfig = {
   async rewrites() {
     return [
       {
         source: '/code/:path*',
-        destination: 'http://127.0.0.1:8000/code/:path*',
+        destination: `${BACKEND_URL}/code/:path*`,
       },
       {
         source: '/api/sessions',
-        destination: 'http://127.0.0.1:8000/api/sessions',
+        destination: `${BACKEND_URL}/api/sessions`,
       },
       {
         source: '/api/sessions/:path*',
-        destination: 'http://127.0.0.1:8000/api/sessions/:path*',
+        destination: `${BACKEND_URL}/api/sessions/:path*`,
       },
       // 工作流 API
       {
         source: '/api/project/:path*',
-        destination: 'http://127.0.0.1:8000/api/project/:path*',
+        destination: `${BACKEND_URL}/api/project/:path*`,
       },
       {
         source: '/api/stages',
-        destination: 'http://127.0.0.1:8000/api/stages',
+        destination: `${BACKEND_URL}/api/stages`,
       },
       {
         source: '/api/upload_media',
-        destination: 'http://127.0.0.1:8000/api/upload_media',
+        destination: `${BACKEND_URL}/api/upload_media`,
       },
       {
         source: '/api/models',
-        destination: 'http://127.0.0.1:8000/api/models',
+        destination: `${BACKEND_URL}/api/models`,
       },
       {
         source: '/api/config',
-        destination: 'http://127.0.0.1:8000/api/config',
+        destination: `${BACKEND_URL}/api/config`,
       },
       {
         source: '/api/cache/:path*',
-        destination: 'http://127.0.0.1:8000/api/cache/:path*',
+        destination: `${BACKEND_URL}/api/cache/:path*`,
+      },
+      // 合规质检与成本估算 API
+      {
+        source: '/api/qc/:path*',
+        destination: `${BACKEND_URL}/api/qc/:path*`,
+      },
+      {
+        source: '/api/cost/:path*',
+        destination: `${BACKEND_URL}/api/cost/:path*`,
       },
       // 一键 pipeline API
       {
         source: '/api/pipelines',
-        destination: 'http://127.0.0.1:8000/api/pipelines',
+        destination: `${BACKEND_URL}/api/pipelines`,
       },
       {
         source: '/api/pipelines/:path*',
-        destination: 'http://127.0.0.1:8000/api/pipelines/:path*',
+        destination: `${BACKEND_URL}/api/pipelines/:path*`,
       },
       {
         source: '/api/tasks',
-        destination: 'http://127.0.0.1:8000/api/tasks',
+        destination: `${BACKEND_URL}/api/tasks`,
       },
       {
         source: '/api/tasks/:path*',
-        destination: 'http://127.0.0.1:8000/api/tasks/:path*',
+        destination: `${BACKEND_URL}/api/tasks/:path*`,
       },
       // 临时工作台 API
       {
         source: '/api/sandbox/:path*',
-        destination: 'http://127.0.0.1:8000/api/sandbox/:path*',
+        destination: `${BACKEND_URL}/api/sandbox/:path*`,
       },
     ];
   },
